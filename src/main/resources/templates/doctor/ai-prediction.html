@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Disease Prediction</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar { min-height:100vh; background:#1a237e; }
+        .sidebar a { color:rgba(255,255,255,.8); text-decoration:none; padding:10px 16px; display:block; border-radius:8px; }
+        .sidebar a:hover { background:rgba(255,255,255,.15); color:#fff; }
+        .active-link { background:rgba(255,255,255,.15); color:#fff !important; }
+        .ai-card { background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%); }
+        .result-card { border-left: 4px solid #1a73e8; background: #f8f9ff; }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar p-3" style="width:240px">
+        <div class="text-white fw-bold fs-5 mb-4 p-2">🏥 Doctor Portal</div>
+        <a th:href="@{/doctor/dashboard}" class="mb-1"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        <a th:href="@{/doctor/patients}" class="mb-1"><i class="bi bi-people me-2"></i>My Patients</a>
+        <a th:href="@{/doctor/ai-prediction}" class="mb-1 active-link"><i class="bi bi-robot me-2"></i>AI Prediction</a>
+        <hr style="border-color:rgba(255,255,255,.2)">
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </form>
+    </div>
+
+    <div class="flex-fill p-4" style="background:#f0f2f5;">
+        <h4 class="mb-4 fw-bold"><i class="bi bi-robot me-2 text-primary"></i>AI Disease Prediction</h4>
+
+        <!-- Hero Card -->
+        <div class="card border-0 shadow-sm mb-4 text-white ai-card">
+            <div class="card-body p-4">
+                <h5 class="fw-bold"><i class="bi bi-cpu me-2"></i>Symptom Analyzer</h5>
+                <p class="opacity-75 mb-0">Enter patient symptoms below. The AI engine will analyze and predict the most likely condition based on the symptom pattern.</p>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">Enter Patient Symptoms</div>
+            <div class="card-body">
+                <form th:action="@{/doctor/ai-prediction}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label text-muted">Describe symptoms (comma or space separated)</label>
+                        <textarea name="symptoms" class="form-control" rows="4"
+                                  placeholder="e.g. fever, cough, headache, fatigue, sore throat..."
+                                  th:text="${symptoms}"
+                                  required></textarea>
+                        <div class="form-text">Tip: Be as specific as possible. Example: <em>high fever, joint pain, muscle ache, fatigue</em></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-search me-2"></i>Analyze Symptoms
+                    </button>
+                    <a th:href="@{/doctor/ai-prediction}" class="btn btn-outline-secondary ms-2">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+                    </a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div th:if="${result}" class="card border-0 shadow-sm result-card">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="bi bi-clipboard2-pulse fs-3 text-primary me-3"></i>
+                    <div>
+                        <div class="text-muted small">AI Prediction Result</div>
+                        <h5 class="fw-bold mb-0 text-primary" th:text="${result}"></h5>
+                    </div>
+                </div>
+                <div class="alert alert-warning mb-0 py-2">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <small>This is an AI-assisted prediction only. Always confirm with clinical examination and diagnostic tests before treatment.</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Symptom Reference -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-white fw-semibold">Symptom Reference Guide</div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Common Cold / Flu</strong><br>
+                            <span class="text-muted">fever, cough, cold, runny nose</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Cardiac Issue</strong><br>
+                            <span class="text-muted">chest pain, shortness of breath, palpitation</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Diabetes</strong><br>
+                            <span class="text-muted">frequent urination, thirst, fatigue, weight loss</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Migraine</strong><br>
+                            <span class="text-muted">headache, nausea, light sensitivity, vomiting</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Dengue Fever</strong><br>
+                            <span class="text-muted">high fever, muscle pain, joint pain</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Asthma</strong><br>
+                            <span class="text-muted">breathlessness, wheezing, cough</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Hypertension</strong><br>
+                            <span class="text-muted">chest tightness, headache, dizziness</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Tuberculosis</strong><br>
+                            <span class="text-muted">cough, night sweats, weight loss, blood in sputum</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-2 bg-light rounded small">
+                            <strong>Hepatitis</strong><br>
+                            <span class="text-muted">yellow skin, jaundice, dark urine</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

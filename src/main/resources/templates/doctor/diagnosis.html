@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnosis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar { min-height:100vh; background:#1a237e; }
+        .sidebar a { color:rgba(255,255,255,.8); text-decoration:none; padding:10px 16px; display:block; border-radius:8px; }
+        .sidebar a:hover { background:rgba(255,255,255,.15); color:#fff; }
+        .ai-result { background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-left: 4px solid #4caf50; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar p-3" style="width:240px">
+        <div class="text-white fw-bold fs-5 mb-4 p-2">🏥 Doctor Portal</div>
+        <a th:href="@{/doctor/dashboard}" class="mb-1"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        <a th:href="@{/doctor/patients}" class="mb-1"><i class="bi bi-people me-2"></i>My Patients</a>
+        <hr style="border-color:rgba(255,255,255,.2)">
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm w-100">Logout</button>
+        </form>
+    </div>
+    <div class="flex-fill p-4" style="background:#f0f2f5;">
+        <h4 class="mb-4 fw-bold">
+            <i class="bi bi-clipboard2-pulse me-2"></i>Update Diagnosis
+        </h4>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Patient Info -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Patient:</strong>
+                        <span th:text="${appointment.patient.name}"></span>
+                        (<span th:text="${appointment.patient.age}"></span> yrs,
+                         <span th:text="${appointment.patient.gender}"></span>)
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Doctor:</strong>
+                        <span th:text="${appointment.doctor.name}"></span>
+                        — <span th:text="${appointment.doctor.specialization}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Prediction Widget -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-robot me-2 text-success"></i>AI Disease Predictor
+            </div>
+            <div class="card-body">
+                <div class="input-group mb-3">
+                    <input type="text" id="symptomInput" class="form-control"
+                           placeholder="Enter symptoms (e.g. fever, cough, headache, fatigue)">
+                    <button class="btn btn-success" onclick="predictDisease()">
+                        <i class="bi bi-cpu me-1"></i>Predict
+                    </button>
+                </div>
+                <div id="predictionResult" class="ai-result p-3 rounded d-none">
+                    <strong><i class="bi bi-lightbulb me-1"></i>Predicted Disease:</strong>
+                    <span id="predictionText" class="ms-2 fw-bold text-success"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagnosis Form -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold">Diagnosis Form</div>
+            <div class="card-body">
+                <form th:action="@{/doctor/diagnosis/save}" method="post">
+                    <input type="hidden" name="appointmentId" th:value="${appointment.id}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Symptoms</label>
+                        <textarea name="symptoms" class="form-control" rows="2"
+                                  th:text="${note?.symptoms}"
+                                  placeholder="Describe patient symptoms..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Diagnosis</label>
+                        <textarea name="diagnosis" class="form-control" rows="3"
+                                  th:text="${note?.diagnosis}"
+                                  placeholder="Enter diagnosis..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Prescription / Treatment Plan</label>
+                        <textarea name="prescription" class="form-control" rows="3"
+                                  th:text="${note?.prescription}"
+                                  placeholder="Enter prescription..."></textarea>
+                    </div>
+                    <div th:if="${note?.predictedDisease}" class="alert alert-info">
+                        <i class="bi bi-robot me-1"></i>
+                        Previous AI Prediction: <strong th:text="${note.predictedDisease}"></strong>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Save Diagnosis
+                    </button>
+                    <a th:href="@{/doctor/dashboard}" class="btn btn-secondary ms-2">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+async function predictDisease() {
+    const symptoms = document.getElementById('symptomInput').value.trim();
+    if (!symptoms) { alert('Please enter symptoms'); return; }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Predicting...';
+
+    try {
+        const res = await fetch('/doctor/ai/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'symptoms=' + encodeURIComponent(symptoms)
+        });
+        const result = await res.text();
+        document.getElementById('predictionText').textContent = result;
+        document.getElementById('predictionResult').classList.remove('d-none');
+        // Auto-fill symptoms textarea
+        document.querySelector('textarea[name="symptoms"]').value = symptoms;
+    } catch (e) {
+        alert('Prediction failed. Please try again.');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-cpu me-1"></i>Predict';
+    }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

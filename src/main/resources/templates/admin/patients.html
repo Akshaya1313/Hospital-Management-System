@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Patients</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        .sidebar { min-height:100vh; background:#1a237e; }
+        .sidebar a { color:rgba(255,255,255,.8); text-decoration:none; padding:10px 16px; display:block; border-radius:8px; }
+        .sidebar a:hover { background:rgba(255,255,255,.15); color:#fff; }
+        .active-link { background:rgba(255,255,255,.15); color:#fff !important; }
+    </style>
+</head>
+<body>
+<div class="d-flex">
+    <div class="sidebar p-3" style="width:240px">
+        <div class="text-white fw-bold fs-5 mb-4 p-2">🏥 Admin Panel</div>
+        <a th:href="@{/admin/dashboard}" class="mb-1"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a>
+        <a th:href="@{/admin/doctors}" class="mb-1"><i class="bi bi-person-badge me-2"></i>Doctors</a>
+        <a th:href="@{/admin/patients}" class="mb-1 active-link"><i class="bi bi-people me-2"></i>Patients</a>
+        <a th:href="@{/admin/appointments}" class="mb-1"><i class="bi bi-calendar-check me-2"></i>Appointments</a>
+        <a th:href="@{/admin/bills}" class="mb-1"><i class="bi bi-receipt me-2"></i>Bills</a>
+        <hr style="border-color:rgba(255,255,255,.2)">
+        <form th:action="@{/logout}" method="post">
+            <button class="btn btn-outline-light btn-sm w-100"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+        </form>
+    </div>
+    <div class="flex-fill p-4" style="background:#f0f2f5;">
+        <h4 class="mb-4 fw-bold">All Patients</h4>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span>Patients List</span>
+                <span class="badge bg-primary" th:text="${patients != null ? patients.size() : 0} + ' total'"></span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Contact</th>
+                            <th>Email</th>
+                            <th>Blood Group</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="patient, stat : ${patients}">
+                            <td th:text="${stat.index + 1}"></td>
+                            <td th:text="${patient.name}"></td>
+                            <td th:text="${patient.age}"></td>
+                            <td th:text="${patient.gender}"></td>
+                            <td th:text="${patient.contact}"></td>
+                            <td th:text="${patient.email}"></td>
+                            <td th:text="${patient.bloodGroup}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(patients)}">
+                            <td colspan="7" class="text-center text-muted py-4">No patients found.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
